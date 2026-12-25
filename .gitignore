@@ -4,3 +4,4 @@
 !/programs/GPL-3.0.txt
 *.3gx
 __pycache__/
+/builder_log.txt

@@ -30,6 +30,7 @@ import job
 import local_paths
 import music
 import progress
+import record
 import screen
 import texts
 from texts import t
@@ -46,7 +47,7 @@ INPUTS_JSON = os.path.join(WORK, "ingest", "inputs.json")
 OUTPUT_JSON = os.path.join(WORK, "ingest", "output.json")
 PICTURES = os.path.join(WORK, "ingest", "pictures")
 MUSIC = os.path.join(WORK, "ingest", "music")
-VERSION = "1.0"
+VERSION = "1.0.1"
 ROOT_MAX = 80
 GB = 1 << 30
 WORK_GB, TARGET_GB = 30, 2
@@ -101,6 +102,7 @@ class Builder(QMainWindow):
         self.proc = self.job = None
         self.phase, self.queue, self.env, self.buf, self.error, self.kept = "", [], {}, "", "", ""
         self.check_again = False
+        self.record = record.Record(ROOT)
         self.at = "title"
         self.end = {"kind": "done", "note": ""}
         self.pace = None
@@ -109,7 +111,7 @@ class Builder(QMainWindow):
         self.player.quiet = bool(self.output.get("quiet"))
 
         self.art = screen.Art()
-        self.screen = screen.Screen(os.path.join(ROOT, "logo.png"), self.art, VERSION)
+        self.screen = screen.Screen(os.path.join(ROOT, "images", "logo.png"), self.art, VERSION)
         self.screen.pressed.connect(self.pressed)
         self.setCentralWidget(self.screen)
         self.setMinimumSize(screen.W, screen.H)
@@ -322,6 +324,7 @@ class Builder(QMainWindow):
             self.queue.append(("Cards", [CARDMATCH_RUN, "--work", WORK]))
         self.queue += [("Build", [BUILD_ALL, "--release", "--out", OUT]), ("Install", install)]
         self.log.clear()
+        self.record.start(VERSION)
         self.pace = progress.Progress([p for p, _ in self.queue], self.screen.clock)
         self.screen.shown = 0.0
         self.screen.progress(0.0, t("w_other"), None)
@@ -337,6 +340,7 @@ class Builder(QMainWindow):
         if self.phase != "Check":
             self.pace.start(self.phase)
             self.log.appendPlainText("== %s" % self.phase.lower())
+            self.record.phase(self.phase.lower())
         self.proc = self.run(script, sys.executable if self.phase == "Cards" else None)
         self.proc.setProcessChannelMode(QProcess.MergedChannels)
         self.proc.readyReadStandardOutput.connect(self.read_output)
@@ -359,7 +363,7 @@ class Builder(QMainWindow):
         p.setWorkingDirectory(ROOT)
         command = [program] if program else pythons.command(version)
         p.setProgram(command[0])
-        p.setArguments(command[1:] + ["-X", "utf8"] + script)
+        p.setArguments(command[1:] + ["-u", "-X", "utf8", "-X", "faulthandler"] + script)
         return p
 
     def read_output(self):
@@ -374,6 +378,7 @@ class Builder(QMainWindow):
             if m and self.state.get(self.at, {}).get("state") == "checking":
                 self.set_state(self.at, state="checking", part=100 * int(m.group(2)) // max(1, int(m.group(3))))
             return
+        self.record.line(text)
         self.pace.line(text)
         self.screen.progress(self.pace.share, t(self.pace.key), self.pace.minutes)
         self.play("menu" if self.pace.share < 0.5 else "school")
@@ -388,7 +393,7 @@ class Builder(QMainWindow):
         elif text.startswith(("< derive/", "= derive/")) and not self.art.girls and self.painter is None:
             self.paint(["figures", PICTURES], "3.7")
 
-    def finished(self, code, _status):
+    def finished(self, code, status):
         if self.proc is None:
             return
         self.read_output()
@@ -406,6 +411,7 @@ class Builder(QMainWindow):
             elif again:
                 self.run_check()
             return
+        self.record.end(code, status == QProcess.CrashExit)
         if self.phase == "Cards" and code:
             code = 0
         if code:
@@ -427,6 +433,8 @@ class Builder(QMainWindow):
 
     def stop(self):
         proc, self.proc, self.queue = self.proc, None, []
+        if proc is not None and self.phase != "Check":
+            self.record.write("== stopped in the window")
         self.play(None)
         job.stay_awake(False)
         if proc is not None:
@@ -476,6 +484,7 @@ class Builder(QMainWindow):
             ev.ignore()
             return self.go("question")
         self.stop()
+        self.record.close()
         self.player.close()
         self.log.close()
         ev.accept()
