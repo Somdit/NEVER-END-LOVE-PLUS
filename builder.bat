@@ -13,4 +13,6 @@ exit /b 1
 :start
 set PYTHONHOME=
 set PYTHONPATH=
+rem the math libraries take their basic code: on a processor newer than they are they can choose one that crashes
+set OPENBLAS_CORETYPE=Prescott
 start "" python\3.10\pythonw.exe -X utf8 -s tools\build\builder\builder.py
