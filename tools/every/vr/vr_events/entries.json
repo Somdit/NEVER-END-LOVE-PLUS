@@ -1,0 +1,193 @@
+{
+ "premium-event-vr_222_0013_0": {
+  "tkn": {
+   "event_block": "t510_0000_0",
+   "entry_block": "t510_0001_0",
+   "tbin_name": "?3b070abd",
+   "priority": 150,
+   "seen_flag": "0x94003cc8",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x1",
+    "T0x24 >= 0x7",
+    "T0x24 <= 0x8",
+    "T0x23 == 0x10"
+   ],
+   "why": "July or August, 8-20 h (beach)",
+   "title": "VR beach (海水浴): buried in the sand"
+  },
+  "kby": {
+   "event_block": "k510_0000_0",
+   "entry_block": "k510_0001_0",
+   "tbin_name": "?532b6d96",
+   "priority": 150,
+   "seen_flag": "0x8b003d2b",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x2",
+    "T0x24 >= 0x7",
+    "T0x24 <= 0x8",
+    "T0x23 == 0x10"
+   ],
+   "why": "July or August, 8-20 h (beach)",
+   "title": "VR beach (海水浴): buried in the sand"
+  },
+  "ang": {
+   "event_block": "a510_0000_0",
+   "entry_block": "a510_0001_0",
+   "tbin_name": "?3e407886",
+   "priority": 150,
+   "seen_flag": "0x81003cb4",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x3",
+    "T0x24 >= 0x7",
+    "T0x24 <= 0x8",
+    "T0x23 == 0x10"
+   ],
+   "why": "July or August, 8-20 h (beach)",
+   "title": "VR beach (海水浴): buried in the sand"
+  }
+ },
+ "premium-event-vr_222_0015_0": {
+  "tkn": {
+   "event_block": "t511_0000_0",
+   "entry_block": "t511_0001_0",
+   "tbin_name": "?3b070abd",
+   "priority": 150,
+   "seen_flag": "0x94003cc9",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x1",
+    "T0x24 == 0x2",
+    "T0x23 == 0xf"
+   ],
+   "why": "February, 12-17 h (Valentine's day, after school)",
+   "title": "VR Valentine's day on the school stairs"
+  },
+  "kby": {
+   "event_block": "k511_0000_0",
+   "entry_block": "k511_0001_0",
+   "tbin_name": "?532b6d96",
+   "priority": 150,
+   "seen_flag": "0x8b003d2c",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x2",
+    "T0x24 == 0x2",
+    "T0x23 == 0xf"
+   ],
+   "why": "February, 12-17 h (Valentine's day, after school)",
+   "title": "VR Valentine's day on the school stairs"
+  },
+  "ang": {
+   "event_block": "a511_0000_0",
+   "entry_block": "a511_0001_0",
+   "tbin_name": "?3e407886",
+   "priority": 150,
+   "seen_flag": "0x81003cb5",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x3",
+    "T0x24 == 0x2",
+    "T0x23 == 0xf"
+   ],
+   "why": "February, 12-17 h (Valentine's day, after school)",
+   "title": "VR Valentine's day on the school stairs"
+  }
+ },
+ "premium-event-vr_222_0016_0": {
+  "tkn": {
+   "event_block": "t512_0000_0",
+   "entry_block": "t512_0001_0",
+   "tbin_name": "?3b070abd",
+   "priority": 150,
+   "seen_flag": "0x94003cca",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x1",
+    "T0x23 == 0xf",
+    "T0x44 >= 0x2"
+   ],
+   "why": "12-17 h, level >= 2 (afternoon until evening at her place; ends with a kiss)",
+   "title": "VR in her room (fashion show, evening, bedside)"
+  },
+  "kby": {
+   "event_block": "k512_0000_0",
+   "entry_block": "k512_0001_0",
+   "tbin_name": "?532b6d96",
+   "priority": 150,
+   "seen_flag": "0x8b003d2d",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x2",
+    "T0x23 == 0xf",
+    "T0x45 >= 0x2"
+   ],
+   "why": "12-17 h, level >= 2 (afternoon until evening at her place; ends with a kiss)",
+   "title": "VR in her room (fashion show, evening, bedside)"
+  },
+  "ang": {
+   "event_block": "a512_0000_0",
+   "entry_block": "a512_0001_0",
+   "tbin_name": "?3e407886",
+   "priority": 150,
+   "seen_flag": "0x81003cb6",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x3",
+    "T0x23 == 0xf",
+    "T0x46 >= 0x2"
+   ],
+   "why": "12-17 h, level >= 2 (afternoon until evening at her place; ends with a kiss)",
+   "title": "VR in her room (fashion show, evening, bedside)"
+  }
+ },
+ "tgs_219_0000_0": {
+  "tkn": {
+   "event_block": "t513_0000_0",
+   "entry_block": "t513_0001_0",
+   "tbin_name": "?3b070abd",
+   "priority": 150,
+   "seen_flag": "0x94003ccb",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x1",
+    "T0x23 == 0x3",
+    "T0x24 != 0x8"
+   ],
+   "why": "15-17 h, not in August (after school)",
+   "title": "TGS: the classroom after school"
+  },
+  "kby": {
+   "event_block": "k513_0000_0",
+   "entry_block": "k513_0001_0",
+   "tbin_name": "?532b6d96",
+   "priority": 150,
+   "seen_flag": "0x8b003d2e",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x2",
+    "T0x23 == 0x3",
+    "T0x24 != 0x8"
+   ],
+   "why": "15-17 h, not in August (after school)",
+   "title": "TGS: the classroom after school"
+  },
+  "ang": {
+   "event_block": "a513_0000_0",
+   "entry_block": "a513_0001_0",
+   "tbin_name": "?3e407886",
+   "priority": 150,
+   "seen_flag": "0x81003cb7",
+   "conditions": [
+    "seen flag not set",
+    "T0x6 == 0x3",
+    "T0x23 == 0x3",
+    "T0x24 != 0x8"
+   ],
+   "why": "15-17 h, not in August (after school)",
+   "title": "TGS: the classroom after school"
+  }
+ }
+}

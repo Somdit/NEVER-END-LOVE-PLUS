@@ -1,0 +1,6 @@
+/work/
+/python/
+/programs/*
+!/programs/GPL-3.0.txt
+*.3gx
+__pycache__/

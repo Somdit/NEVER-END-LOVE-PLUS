@@ -1,0 +1,20 @@
+{
+ "itemrow": {
+  "plates": {
+   "0bd6f85b117553b4cbf42481ad7275fd:19;0bd6f85b117553b4cbf42481ad7275fd:16": "ShadowImage",
+   "57619b2e161a1c14091a53bcd61b06be:34;57619b2e161a1c14091a53bcd61b06be:28": "OwnNumBg"
+  },
+  "scales": {
+   "0bd6f85b117553b4cbf42481ad7275fd:19;0bd6f85b117553b4cbf42481ad7275fd:16": 1.0127840909090913,
+   "57619b2e161a1c14091a53bcd61b06be:34;57619b2e161a1c14091a53bcd61b06be:28": 1.4705882352941175
+  }
+ },
+ "tree": {
+  "plates": {
+   "dbcc48b9dfdd49e4391d1b1edd36d1d1:22;dbcc48b9dfdd49e4391d1b1edd36d1d1:16": "NarrowTextBg"
+  },
+  "scales": {
+   "dbcc48b9dfdd49e4391d1b1edd36d1d1:22;dbcc48b9dfdd49e4391d1b1edd36d1d1:16": 1.09375
+  }
+ }
+}

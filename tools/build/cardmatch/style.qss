@@ -1,0 +1,167 @@
+/* The builder's look: the save viewer's palette and rules, cut to the widgets of this window.
+   The palette lines (@name: value;) are read by the program: it replaces each @name in the rules
+   below and colours the status words with the same values. */
+
+@window: #ececec;
+@pane: #ffffff;
+@alt-row: #f6f6f6;
+@header: #e2e2e2;
+@line: #cdcdcd;
+@text: #333333;
+@dim: #9a9a9a;
+@accent: #2a8bd4;
+@select: #d4e8f8;
+@ok: #5f9e68;
+@warn: #d69a1c;
+@error: #c64a40;
+@font-size: 9pt;
+@mono-family: Consolas, Menlo, DejaVu Sans Mono;
+@mono-size: 9;
+
+QMainWindow, QDialog {
+    background: @window;
+}
+
+QWidget {
+    color: @text;
+    font-size: @font-size;
+}
+
+QTreeView, QPlainTextEdit {
+    background: @pane;
+    alternate-background-color: @alt-row;
+    border: 1px solid @line;
+    selection-background-color: @select;
+    selection-color: @text;
+}
+
+QTreeView::item {
+    padding: 0px 2px;
+    min-height: 17px;
+}
+
+QTreeView::item:selected {
+    background: @select;
+    color: @text;
+}
+
+QHeaderView::section {
+    background: @header;
+    color: @text;
+    border: none;
+    border-right: 1px solid @line;
+    border-bottom: 1px solid @line;
+    padding: 2px 6px;
+}
+
+QLineEdit {
+    background: @pane;
+    border: 1px solid @line;
+    padding: 2px 4px;
+}
+
+QLineEdit:focus {
+    border: 1px solid @accent;
+}
+
+QPushButton {
+    background: @pane;
+    border: 1px solid @line;
+    padding: 3px 12px;
+}
+
+QPushButton:hover {
+    border: 1px solid @accent;
+}
+
+QPushButton:disabled {
+    color: @dim;
+}
+
+QPushButton#build {
+    background: @accent;
+    border: 1px solid @accent;
+    color: #ffffff;
+    font-weight: bold;
+    padding: 4px 20px;
+}
+
+QPushButton#build:disabled {
+    background: @header;
+    border: 1px solid @line;
+    color: @dim;
+}
+
+QComboBox {
+    background: @pane;
+    border: 1px solid @line;
+    padding: 2px 4px;
+}
+
+QProgressBar {
+    background: @pane;
+    border: 1px solid @line;
+    text-align: center;
+    max-height: 16px;
+}
+
+QProgressBar::chunk {
+    background: @accent;
+}
+
+QSplitter::handle {
+    background: @window;
+}
+
+QLabel#paneTitle {
+    font-weight: bold;
+    padding: 4px 2px 2px 2px;
+}
+
+QLabel#stage {
+    color: @dim;
+}
+
+QLabel#result {
+    font-weight: bold;
+    padding: 2px;
+}
+
+QFrame#slot {
+    background: @pane;
+    border: 1px solid @line;
+}
+
+QFrame#slot[state="matched"] {
+    border: 2px solid @ok;
+}
+
+QFrame#slot[state="suggested"] {
+    border: 2px solid @warn;
+}
+
+QFrame#slot[state="missing"] {
+    border: 2px solid @error;
+}
+
+QLabel#thumb {
+    background: @alt-row;
+    color: @dim;
+}
+
+QLabel#dimText {
+    color: @dim;
+}
+
+QPushButton#small {
+    padding: 0px 6px;
+}
+
+QFrame#voiceRow {
+    background: @pane;
+    border: 1px solid @line;
+}
+
+QFrame#slot[current="true"] {
+    background: @select;
+}

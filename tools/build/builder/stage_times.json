@@ -1,0 +1,573 @@
+{
+ "Ingest": {
+  "minutes": 25.6,
+  "stages": {
+   "derive/arcade_dlc": [
+    1,
+    6.1
+   ],
+   "derive/arcade_mot": [
+    1,
+    82.3
+   ],
+   "derive/arcade_scripts": [
+    1,
+    112.5
+   ],
+   "derive/card_voices": [
+    1,
+    10.7
+   ],
+   "derive/cards_trees": [
+    1,
+    91.1
+   ],
+   "derive/code_exvoice": [
+    1,
+    0.4
+   ],
+   "derive/comm": [
+    1,
+    6.1
+   ],
+   "derive/comm_reactions": [
+    1,
+    3.4
+   ],
+   "derive/consts": [
+    1,
+    98.1
+   ],
+   "derive/date_talk": [
+    1,
+    69.3
+   ],
+   "derive/dlc_hooks": [
+    1,
+    1.3
+   ],
+   "derive/every_compare": [
+    1,
+    6.1
+   ],
+   "derive/every_dlc": [
+    1,
+    159.6
+   ],
+   "derive/every_head_dump": [
+    1,
+    154.5
+   ],
+   "derive/every_head_rig": [
+    1,
+    458.7
+   ],
+   "derive/every_index": [
+    1,
+    220.6
+   ],
+   "derive/every_png": [
+    1,
+    37.7
+   ],
+   "derive/every_scripts": [
+    1,
+    651.9
+   ],
+   "derive/every_sounds_extract": [
+    1,
+    109.0
+   ],
+   "derive/every_streams": [
+    1,
+    212.8
+   ],
+   "derive/every_voice_ogg": [
+    1,
+    81.2
+   ],
+   "derive/every_voices": [
+    1,
+    197.1
+   ],
+   "derive/faces": [
+    1,
+    1.0
+   ],
+   "derive/girl_model_table": [
+    1,
+    101.4
+   ],
+   "derive/home_page2": [
+    1,
+    64.7
+   ],
+   "derive/il2cpp_dump": [
+    1,
+    34.7
+   ],
+   "derive/lipsync_model": [
+    1,
+    175.9
+   ],
+   "derive/lpac_strings": [
+    1,
+    0.9
+   ],
+   "derive/masters": [
+    1,
+    19.0
+   ],
+   "derive/masters_raw": [
+    1,
+    93.3
+   ],
+   "derive/nlpp_img": [
+    1,
+    868.1
+   ],
+   "derive/nlpp_src": [
+    1,
+    128.7
+   ],
+   "derive/nlpp_text": [
+    1,
+    70.5
+   ],
+   "derive/outfit_dump": [
+    1,
+    17.2
+   ],
+   "derive/outfit_packs": [
+    1,
+    519.1
+   ],
+   "derive/script_flags": [
+    1,
+    19.4
+   ],
+   "derive/sdp_names": [
+    1,
+    95.7
+   ],
+   "derive/sprite_arrays": [
+    1,
+    91.1
+   ],
+   "derive/today_bg": [
+    1,
+    201.6
+   ],
+   "derive/today_bgm": [
+    1,
+    87.6
+   ],
+   "derive/today_talk": [
+    1,
+    70.1
+   ],
+   "derive/vr_rooms": [
+    1,
+    70.1
+   ],
+   "ingest/every": [
+    1,
+    87.8
+   ],
+   "ingest/every_decrypt": [
+    1,
+    29.3
+   ],
+   "ingest/nlpp": [
+    1,
+    27.0
+   ]
+  }
+ },
+ "Cards": {
+  "minutes": 5.0,
+  "stages": {
+   "cards/extract": [
+    1,
+    78.0
+   ],
+   "cards/match": [
+    1,
+    217.0
+   ],
+   "cards/scan": [
+    1,
+    2.0
+   ]
+  }
+ },
+ "Build": {
+  "minutes": 54.4,
+  "stages": {
+   "arcade/mot": [
+    1,
+    0.0
+   ],
+   "check/bytecode": [
+    1,
+    2.2
+   ],
+   "check/talk_table": [
+    1,
+    0.4
+   ],
+   "code.ips": [
+    1,
+    0.0
+   ],
+   "comm": [
+    1,
+    4.6
+   ],
+   "derive/arcade_dlc": [
+    1,
+    0.0
+   ],
+   "derive/arcade_mot": [
+    1,
+    90.5
+   ],
+   "derive/arcade_scripts": [
+    1,
+    0.0
+   ],
+   "derive/card_voices": [
+    1,
+    75.5
+   ],
+   "derive/cards_trees": [
+    1,
+    0.0
+   ],
+   "derive/code_exvoice": [
+    1,
+    0.0
+   ],
+   "derive/comm": [
+    1,
+    0.0
+   ],
+   "derive/comm_reactions": [
+    1,
+    0.0
+   ],
+   "derive/consts": [
+    1,
+    0.0
+   ],
+   "derive/date_talk": [
+    1,
+    0.0
+   ],
+   "derive/dlc_hooks": [
+    1,
+    0.0
+   ],
+   "derive/every_compare": [
+    1,
+    0.0
+   ],
+   "derive/every_dlc": [
+    1,
+    0.0
+   ],
+   "derive/every_head_dump": [
+    1,
+    0.0
+   ],
+   "derive/every_head_rig": [
+    1,
+    0.0
+   ],
+   "derive/every_index": [
+    1,
+    0.0
+   ],
+   "derive/every_png": [
+    1,
+    0.0
+   ],
+   "derive/every_scripts": [
+    1,
+    0.0
+   ],
+   "derive/every_sounds_extract": [
+    1,
+    0.0
+   ],
+   "derive/every_streams": [
+    1,
+    0.0
+   ],
+   "derive/every_voice_ogg": [
+    1,
+    0.0
+   ],
+   "derive/every_voices": [
+    1,
+    0.0
+   ],
+   "derive/faces": [
+    1,
+    0.0
+   ],
+   "derive/girl_model_table": [
+    1,
+    0.0
+   ],
+   "derive/home_page2": [
+    1,
+    0.0
+   ],
+   "derive/il2cpp_dump": [
+    1,
+    0.0
+   ],
+   "derive/lipsync_model": [
+    1,
+    0.0
+   ],
+   "derive/lpac_strings": [
+    1,
+    0.0
+   ],
+   "derive/masters": [
+    1,
+    0.0
+   ],
+   "derive/masters_raw": [
+    1,
+    0.0
+   ],
+   "derive/nlpp_img": [
+    1,
+    0.0
+   ],
+   "derive/nlpp_src": [
+    1,
+    0.0
+   ],
+   "derive/nlpp_text": [
+    1,
+    0.0
+   ],
+   "derive/outfit_dump": [
+    1,
+    0.0
+   ],
+   "derive/outfit_packs": [
+    1,
+    219.1
+   ],
+   "derive/script_flags": [
+    1,
+    0.0
+   ],
+   "derive/sdp_names": [
+    1,
+    0.0
+   ],
+   "derive/sprite_arrays": [
+    1,
+    0.0
+   ],
+   "derive/today_bg": [
+    1,
+    0.0
+   ],
+   "derive/today_bgm": [
+    1,
+    0.0
+   ],
+   "derive/today_talk": [
+    1,
+    0.0
+   ],
+   "derive/vr_rooms": [
+    1,
+    0.0
+   ],
+   "every_head/accessories": [
+    1,
+    0.6
+   ],
+   "every_head/face": [
+    3,
+    15.9
+   ],
+   "every_head/face_poses": [
+    1,
+    0.0
+   ],
+   "every_head/hair": [
+    158,
+    977.4
+   ],
+   "every_head/hair_plan": [
+    3,
+    204.3
+   ],
+   "outfits": [
+    11,
+    147.7
+   ],
+   "package/backgrounds": [
+    1,
+    19.9
+   ],
+   "package/motions": [
+    1,
+    26.5
+   ],
+   "package/new_parts": [
+    1,
+    6.1
+   ],
+   "package/sound": [
+    1,
+    40.5
+   ],
+   "package/talk_table": [
+    1,
+    0.0
+   ],
+   "package/themes": [
+    1,
+    22.2
+   ],
+   "plugin/album_detail": [
+    1,
+    11.0
+   ],
+   "plugin/boot": [
+    1,
+    6.2
+   ],
+   "plugin/camext": [
+    1,
+    1.1
+   ],
+   "plugin/cardpop_ui": [
+    1,
+    13.9
+   ],
+   "plugin/cards_ui": [
+    1,
+    212.3
+   ],
+   "plugin/cmdsel_ui": [
+    1,
+    86.3
+   ],
+   "plugin/comm": [
+    1,
+    10.5
+   ],
+   "plugin/comm_ui": [
+    1,
+    73.6
+   ],
+   "plugin/coord_ui": [
+    1,
+    313.2
+   ],
+   "plugin/date_ui": [
+    1,
+    139.1
+   ],
+   "plugin/derived_tables": [
+    1,
+    0.0
+   ],
+   "plugin/fashion_ui": [
+    1,
+    292.0
+   ],
+   "plugin/font": [
+    1,
+    3.5
+   ],
+   "plugin/gacha_book": [
+    1,
+    225.1
+   ],
+   "plugin/gacha_ui": [
+    1,
+    46.5
+   ],
+   "plugin/growth": [
+    1,
+    1.1
+   ],
+   "plugin/growth_ui": [
+    1,
+    770.1
+   ],
+   "plugin/interrupt": [
+    1,
+    84.6
+   ],
+   "plugin/kind_ui": [
+    1,
+    7.6
+   ],
+   "plugin/osd_ui": [
+    1,
+    1.1
+   ],
+   "plugin/plan_ui": [
+    1,
+    83.0
+   ],
+   "plugin/roundfx_ui": [
+    1,
+    15.1
+   ],
+   "plugin/school": [
+    1,
+    1.1
+   ],
+   "plugin/school_info": [
+    1,
+    37.0
+   ],
+   "plugin/school_ui": [
+    1,
+    732.7
+   ],
+   "plugin/texts": [
+    1,
+    1.1
+   ],
+   "plugin/today": [
+    1,
+    10.3
+   ],
+   "plugin/today_camera": [
+    1,
+    1.2
+   ],
+   "plugin/today_pak": [
+    1,
+    1.2
+   ],
+   "plugin/weekly_icons": [
+    1,
+    50.4
+   ],
+   "tbin": [
+    1,
+    0.1
+   ]
+  }
+ },
+ "Install": {
+  "minutes": 2.0,
+  "stages": {}
+ }
+}
