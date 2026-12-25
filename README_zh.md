@@ -1,6 +1,9 @@
 # NEVER END LOVE PLUS
 
-<img src="logo.png" width="480" alt="NEVER END LOVE PLUS">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo_dark.webp">
+  <img src="logo_light.webp" width="480" alt="NEVER END LOVE PLUS">
+</picture>
 
 [English](README.md) | [日本語](README_ja.md)
 
