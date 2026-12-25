@@ -8,7 +8,7 @@
 [日本語](README_ja.md) | [中文](README_zh.md)
 
 > [!CAUTION]
-> **Before using the plugin, be sure to back up the files on your SD card and your save data. You can back up the save data with Checkpoint.**
+> **The mod's save is separate from the game's, and your game save still works after you remove the mod, but values that have changed (such as Rich coins and boyfriend power) are not restored. Always back up your SD card and your save before use. You can back up the save with Checkpoint.**
 
 A free mod for the Nintendo 3DS game NEW LovePlus+ (Japanese version). It brings in content from the smartphone game
 LovePlus EVERY, whose service has ended, and from the arcade game LovePlus Arcade Colorful Clip. All three girlfriends,

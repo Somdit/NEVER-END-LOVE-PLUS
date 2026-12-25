@@ -8,7 +8,7 @@
 [English](README.md) | [日本語](README_ja.md)
 
 > [!CAUTION]
-> **请在使用插件前务必先备份 SD 卡文件和存档，存档可使用 Checkpoint 进行备份。**
+> **插件存档和游戏存档分开，删除插件后原存档仍可正常使用，但已改变的数值（如 Rich 币、彼氏力）不会还原。使用前请务必先备份 SD 卡文件和存档，存档可使用 Checkpoint 进行备份。**
 
 Nintendo 3DS 游戏《NEW LovePlus+》（日版）的免费 mod。收录了已停止运营的手机游戏《LovePlus EVERY》和街机《LovePlus Arcade Colorful Clip》的部分内容，爱花、凛子、宁宁三位女友均可体验。
 
