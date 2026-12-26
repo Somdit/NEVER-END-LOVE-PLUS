@@ -16,7 +16,8 @@ REFERENCE = os.path.join(HERE, "manifests", "release_outputs.json")
 TID = "00040000000F4E00"
 TITLE = "luma/titles/%s/" % TID
 CARD_FILES = ("lpdlc/cards/c[0-9][0-9][0-9].bin", "lpdlc/cards/thumbs.bin", "lpdlc/ui/school_cardart.pak",
-              "lpdlc/ui/school_text.pak", "lpdlc/ui/plan_text.pak", "lpdlc/ui/cmode_bg.pak",
+              "lpdlc/ui/school_text.pak", "lpdlc/ui/growth_text.pak", "lpdlc/ui/plan_text.pak",
+              "lpdlc/ui/cmode_bg.pak",
               TITLE + "romfs/Plus/Sound/stream/EVR_CV_*.bcstm")
 CARD = "card"
 

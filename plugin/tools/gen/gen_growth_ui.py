@@ -270,10 +270,11 @@ class TextPak(object):
         self.seen = {}
         self.fam = {}
 
-    def add(self, img, x, y):
+    def add(self, img, x, y, card=None):
+        """card: the index of the card whose picture it is."""
         if img is None:
             return -1
-        k = key_of(img, x, y, 0)
+        k = (key_of(img, x, y, 0), card)
         if k not in self.seen:
             self.seen[k] = self.pak.add("T%d" % len(self.pak.sprites), img.astype(np.float32), x, y, Pak.FMT_RGBA)
         return self.seen[k]
@@ -283,7 +284,7 @@ class TextPak(object):
             return -1
         img = np.zeros(cov.shape + (4,), np.float32)
         img[..., 3] = cov
-        k = key_of(img, x, y, 1)
+        k = (key_of(img, x, y, 1), None)
         if k not in self.seen:
             self.seen[k] = self.pak.add("G%d" % len(self.pak.sprites), img, x, y, Pak.FMT_A8)
         return self.seen[k]
@@ -573,11 +574,11 @@ def cut(side, lay, dx, dy, groups, families=None, texts=None, stills=True, withi
                 for mut in variants:
                     measured = tag.startswith("btn_") or fname == "IL_HANDLE"
                     img, x, y = draw(mut) if measured else split_draw.picture(lambda: draw(mut))
-                    parts.append((img, x + dx, y + dy))
+                    parts.append((img, x + dx, y + dy, getattr(mut, "card", None)))
                 lay.root = orig
                 if path:
                     pickle.dump(parts, open(path, "wb"), protocol=4)
-            TXT.family(fname, [TXT.add(img, x, y) if img is not None else -1 for img, x, y in parts])
+            TXT.family(fname, [TXT.add(*part) for part in parts])
         side.value(tag, fname)
         if tag.startswith("btn_"):
             sp = [TXT.pak.sprites[i] for i in TXT.fam[fname][1] if i >= 0]
@@ -1646,6 +1647,7 @@ def thumb_family(prefix, node_suffix):
             ref = gm.thumb_ref(i)
             n.image["sprite_ref"] = ref
             n.image["sprite"] = ref[1]
+        f.card = i
         return f
     return (prefix, [mk(i) for i in range(len(M))])
 

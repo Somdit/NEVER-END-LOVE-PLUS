@@ -154,11 +154,12 @@ class TextPak(object):
         self.seen = {}
         self.fam = {}
 
-    def add(self, img, x, y):
+    def add(self, img, x, y, card=None):
+        """card: the index of the card whose picture it is."""
         if img is None:
             return -1
-        key = hashlib.sha1(np.ascontiguousarray(np.round(img * 255).astype(np.uint8)).tobytes() +
-                           struct.pack("<hhHH", x, y, img.shape[1], img.shape[0])).hexdigest()
+        key = (hashlib.sha1(np.ascontiguousarray(np.round(img * 255).astype(np.uint8)).tobytes() +
+                            struct.pack("<hhHH", x, y, img.shape[1], img.shape[0])).hexdigest(), card)
         if key not in self.seen:
             self.seen[key] = self.pak.add("T%d" % len(self.pak.sprites), img, x, y, Pak.FMT_RGBA)
         return self.seen[key]
@@ -1628,7 +1629,7 @@ def build_hud(P, m):
     scr.consts.append("constexpr u8 kHudSpiritPair[%d][2] = {%s};   // HU_GAUGE's (F now, F after)" % (
         len(pairs), ", ".join("{%d, %d}" % p for p in pairs)))
     d = int(round(100 * S))
-    th = [TXT.add(gm.gc.resample_arr(gm.card_thumb(i), d, d), 0, 0) for i in range(len(m))]
+    th = [TXT.add(gm.gc.resample_arr(gm.card_thumb(i), d, d), 0, 0, card=i) for i in range(len(m))]
     TXT.family("HU_THUMB", (len(th),), th)
     top_edge = sm.TOP_UNITS - 825
     for k, (dx, dy) in enumerate(DECK_POS):

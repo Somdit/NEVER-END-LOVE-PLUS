@@ -9,6 +9,7 @@ import os
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, "..", ".."))
@@ -360,15 +361,20 @@ def main(argv):
         log("> cards/match")
         new = {}
         if o["jobs"] > 1 and len(jobs) > 1:
-            with ProcessPoolExecutor(o["jobs"], initializer=_init, initargs=(o["fingerprints"],)) as ex:
-                for k, res in enumerate(ex.map(analyse, [(p, kd, info) for _k, p, kd, info in jobs], chunksize=1)):
-                    new[jobs[k][0]] = (jobs[k][1], res)
-                    log(".. cards/match %d/%d files" % (k + 1, len(jobs)))
-        else:
+            try:
+                with ProcessPoolExecutor(o["jobs"], initializer=_init, initargs=(o["fingerprints"],)) as ex:
+                    for k, res in enumerate(ex.map(analyse, [(p, kd, info) for _k, p, kd, info in jobs], chunksize=1)):
+                        new[jobs[k][0]] = (jobs[k][1], res)
+                        log(".. cards/match %d/%d files" % (k + 1, len(jobs)))
+            except (BrokenProcessPool, OSError, MemoryError) as e:
+                log("cards/match: the worker processes stopped (%s: %s), the other files one at a time"
+                    % (type(e).__name__, e))
+        rest = [job for job in jobs if job[0] not in new]
+        if rest:
             _init(o["fingerprints"])
-            for k, (key, p, kd, info) in enumerate(jobs):
+            for key, p, kd, info in rest:
                 new[key] = (p, analyse((p, kd, info)))
-                log(".. cards/match %d/%d files" % (k + 1, len(jobs)))
+                log(".. cards/match %d/%d files" % (len(new), len(jobs)))
         for key, (p, res) in new.items():
             found[p] = (key, res)
         log("< cards/match: %.0f s" % (time.time() - t1))
