@@ -47,7 +47,7 @@ INPUTS_JSON = os.path.join(WORK, "ingest", "inputs.json")
 OUTPUT_JSON = os.path.join(WORK, "ingest", "output.json")
 PICTURES = os.path.join(WORK, "ingest", "pictures")
 MUSIC = os.path.join(WORK, "ingest", "music")
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 ROOT_MAX = 80
 GB = 1 << 30
 WORK_GB, TARGET_GB = 30, 2
@@ -515,13 +515,13 @@ def folder_problem(folder):
     return ""
 
 
-def main(argv):
+def main(argv, window=Builder):
     app = QApplication([sys.argv[0]] + argv)
     screen.load_fonts(os.path.join(pythons.UI, "fonts"))
     app.setWindowIcon(QIcon(screen.heart_picture(64)))
     system = {QLocale.Japanese: "ja", QLocale.Chinese: "zh"}.get(QLocale.system().language(), "en")
     texts.set_language(read_json(OUTPUT_JSON, {}).get("language") or system)
-    w = Builder()
+    w = window()
     w.show()
     return app.exec()
 

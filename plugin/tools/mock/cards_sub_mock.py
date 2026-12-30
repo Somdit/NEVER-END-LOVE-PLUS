@@ -244,12 +244,17 @@ def challenge_tab(active):
     return img, [r["Toggle%d" % (k + 1)] for k in range(3)]
 
 
-def challenge_tab_hits(active):
-    """the toggles' rects on the bottom screen, the tab centred on DECK_COUNT as the screens place it."""
-    img, rs = challenge_tab(active)
+def tab_hits(img, rs):
+    """a tab row's toggles (px rects in its image) on the bottom screen, centred on DECK_COUNT as the screens place it."""
     x0 = int(round(gg.DECK_COUNT.cx - img.shape[1] / 2.0))
     y0 = int(round(gg.DECK_COUNT.cy - img.shape[0] / 2.0))
     return [(int(round(x0 + r.x)), int(round(y0 + r.y)), int(round(r.w)), int(round(r.h))) for r in rs]
+
+
+def challenge_tab_hits(active):
+    return tab_hits(*challenge_tab(active))
+
+
 GROWTH_PAGES = [0, 1, 2, 3, 4, 5]
 
 

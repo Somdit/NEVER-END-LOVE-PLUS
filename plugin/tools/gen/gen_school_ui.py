@@ -848,12 +848,20 @@ def challenge_values(level_focus, targets, bonus, T):
     return v
 
 
-def deck_tabs_k(fn, path, k):
+def deck_tabs_k(fn, path, k, rects=None):
     act = {"Toggle%d/Background/ActiveImage" % j: j == k for j in range(1, 6)}
     act["Toggle%d/Background/ActiveImage/Label" % k] = True
     txt = {"Toggle%d/Background/Label" % j: "デッキ" + "１２３４５"[j - 1] for j in range(1, 6)}
     txt["Toggle%d/Background/ActiveImage/Label" % k] = "デッキ" + "１２３４５"[k - 1]
-    return gm.prefab(fn, path=path, pad=0, active=act, texts=txt, exact=True)
+    return gm.prefab(fn, path=path, pad=0, active=act, texts=txt, exact=True, rects=rects)
+
+
+def deck_tab_rects(scr, fn, path):
+    """the tap areas tab0..tab4: as wide as the toggles are drawn, the bar's whole height."""
+    names = ["Toggle%d" % j for j in range(1, 6)]
+    img, r = deck_tabs_k(fn, path, 1, rects=names)
+    for k, (x, _y, w, _h) in enumerate(csm.tab_hits(img, [r[n] for n in names])):
+        scr.rects["tab%d" % k] = (x, gg.DECK_COUNT.y, w, gg.DECK_COUNT.h)
 
 
 def deck_kind_totals(m, deck):
@@ -900,9 +908,7 @@ def build_deck_select(P, m, mt, deck):
                                                             gg.DECK_COUNT.cx, gg.DECK_COUNT.cy), BW)) for k in range(1, 6)]
     TXT.family("DS_TABS", (5,), tabs)
     bot.value("tabs", "DS_TABS")
-    for k in range(5):
-        scr.rects["tab%d" % k] = (gg.DECK_COUNT.x + k * gg.DECK_COUNT.w // 5, gg.DECK_COUNT.y, gg.DECK_COUNT.w // 5,
-                                  gg.DECK_COUNT.h)
+    deck_tab_rects(scr, "level67", DETAIL + "/TabPane/FiveKindTab_s")
     board = lay.Rect(3, 60, 234, 140)
     bot.still(drawn(BH, lambda cv: csm.select_backdrop(cv, board, csm.select_panel_bottom(board.y1 + 5)), BW))
     band = gc.nine_px("caption_deck_bg", gg.u(414), gg.u(42))
@@ -1075,9 +1081,7 @@ def build_deck_edit(P, m):
                                                             gg.DECK_COUNT.cx, gg.DECK_COUNT.cy), BW)) for k in range(1, 6)]
     TXT.family("DE_TABS", (5,), tabs)
     bot.value("tabs", "DE_TABS")
-    for k in range(5):
-        scr.rects["tab%d" % k] = (gg.DECK_COUNT.x + k * gg.DECK_COUNT.w // 5, gg.DECK_COUNT.y, gg.DECK_COUNT.w // 5,
-                                  gg.DECK_COUNT.h)
+    deck_tab_rects(scr, "level70", DECKEDIT + "/Tab/FiveKindTab_s")
     bot.still(drawn(BH, lambda cv: gg.panel(cv, *gg.DECK_BOARD), BW))
     grid, prow = lay.list_layout(gg.DECK_PANEL, 5, 4, gc.CELL, 4, gc.ARROW_H)
     band = np.zeros((11, gc.CELL, 4))

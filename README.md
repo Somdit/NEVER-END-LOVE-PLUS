@@ -76,6 +76,9 @@ All the programs used for building are in the package. Nothing has to be install
 The first build takes about an hour and a half on a fast PC, and longer on others. If you close the builder, it continues
 from the same step the next time.
 
+If the mod is already installed, download `update.bat` from the Releases page, put it into the builder folder and start
+it. No rebuild is needed.
+
 ## Starting the game
 
 1. Back up the `Nintendo 3DS` folder on your SD card.

@@ -27,7 +27,7 @@ OUT = os.path.join(WORK, "arcade", "date_talk")
 CLIPS = os.path.join(WORK, "nlpp", "dlc", "extra_clips", "arcade_today_date.tsv")
 PLUGIN_INC = os.path.join(local_paths.WP, "gen", "date_talk.inc")
 GIRLS = {"m": ("t", "高嶺", 0), "r": ("k", "小早川", 1), "n": ("a", "姉ヶ崎", 2)}
-EVS = "NLPV_4294901760"
+NAME_CALL = 0xffff0000
 CAM_MID = {0: 0, 1: 85, 2: 167}
 CAM_FAR = {0: 59, 1: 142, 2: 226}
 
@@ -326,7 +326,7 @@ def convert(talk, num, letter, gid, speaker, mmap, known, stats):
                 vs = []
                 for v, d in voices:
                     if v == "EVS":
-                        vs += [EVS, str(int(round(d * 1000)))]
+                        vs += ["NLPV_%d" % (NAME_CALL + gid), str(int(round(d * 1000)))]
                     else:
                         vs += [v.upper(), str(int(round(d * 1000)))]
                         clips.append((v.upper(), text))

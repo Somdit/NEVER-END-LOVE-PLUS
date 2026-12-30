@@ -425,6 +425,9 @@ def success_of(h, band):
     return level
 
 
+CLOCK_AHEAD = 7
+
+
 def monday(day):
     """DaysSince2000 of the Monday of `day`'s week."""
     return day - (day + 4) % 7
@@ -726,6 +729,19 @@ class Daily:
     @staticmethod
     def goal_bits(colour):
         return 0xf if colour >= 5 else (1 << (colour - 1)) if colour >= 1 else 0
+
+    def clock_put_right(self, today):
+        """the school's days more than CLOCK_AHEAD days after the 3DS day `today`: the clock ran ahead and was put right."""
+        d, s, last, changed = self.d, self.school.s, today + CLOCK_AHEAD, False
+        for row, key in ((s, "day"), (s, "playDay"), (d, "countDay")):
+            if row[key] > last:
+                row[key], changed = today, True
+        if s["slotDay"] > last:
+            s["slotDay"], s["slotsRun"], changed = today, 0xf, True
+        if s["weekStart"] > last:
+            s["weekStart"], changed = monday(today), True
+            s["startWeek"] = min(s["startWeek"], s["weekStart"])
+        return changed
 
     def roll_day(self, day):
         d = self.d

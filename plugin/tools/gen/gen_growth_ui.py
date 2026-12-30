@@ -320,6 +320,8 @@ class Screen(object):
     def __init__(self, key):
         self.key = key
         self.slots, self.fams, self.hits, self.rects, self.consts = [], {}, [], {}, []
+        self.window = None
+        self.drawn_slots = None
         self.top = Side(self, "top", TH)
         self.bot = Side(self, "bot", BH)
 
@@ -1375,9 +1377,16 @@ def write_all():
         n = pak.write(os.path.join(UI, fn))
         total += n
         print("  %-20s %7d bytes, %3d sprites, top %d ops, bottom %d ops, %d slots" % (fn, n, len(pak.sprites), 0 if both else len(top), len(bot), len(scr.slots)))
+        if any(o.window is scr for o in SCREENS):
+            scr.baked = fn, pak.sprites, bot
+        if scr.window:
+            fn, sprites, two = scr.window.baked
+            assert three_kinds_seams(sprites[two[1][2]]) <= 12, "a seam in the window"
+            bot = three_kinds_ops(two, scr.drawn_slots)
+            scr.rects.update((n, scr.window.rects[n]) for n in ("hit_ok", "hit_no"))
         L.append("constexpr const char *GR_%s_PAK = \"sdmc:/lpdlc/ui/%s\";" % (k, fn))
-        L.append("constexpr u32 GR_%s_SPRITES = %d;" % (k, len(pak.sprites)))
-        L.append("enum : u8 {%s%s_SLOTS};" % ("".join("%s_S_%s = %d, " % (k, s.upper().replace("#", "_"), i) for i, s in enumerate(scr.slots)), k))
+        L.append("constexpr u32 GR_%s_SPRITES = %d;" % (k, len(sprites if scr.window else pak.sprites)))
+        L.append("enum : u8 {%s%s_SLOTS};" % ("".join("%s_S_%s = %d, " % (k, s.upper().replace("#", "_"), i) for i, s in enumerate(scr.drawn_slots or scr.slots)), k))
         L.append("enum : u8 {%s%s_HITS};" % ("".join("%s_H_%s = %d, " % (k, s.upper(), i) for i, s in enumerate(scr.hits)), k))
         for side, ops in (("Top", top), ("Bot", bot)):
             nm = "k%s%s" % (k.capitalize(), side)
@@ -1670,15 +1679,22 @@ def sprite_family(prefix, suffix, names):
     return (prefix, [(lambda lay, nm=nm: set_sprite(lay, suffix, nm)) for nm in names])
 
 
+def tap_area(lay, *sfx):
+    """the px rect around the nodes at the path suffixes."""
+    boxes = [lay.r1.node_px[id(find(lay, s))] for s in sfx]
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    x0, y0 = int(math.floor(x0)), int(math.floor(y0))
+    return x0, y0, int(math.ceil(x1)) - x0, int(math.ceil(y1)) - y0
+
+
 def dialog(key, d, h, groups, fams, texts=None, prep=None, no_header_bg=False, areas=None):
     """a ContentSizeSetPopUp dialog as a bottom-screen draw list over its screen."""
     scr = Screen(key)
     (lay,), _ = layers_of(gm.popup, np.zeros((BH, BW, 4)), d, h, no_header_bg=no_header_bg, prep=prep)
     cut(scr.bot, lay, 0, 0, groups, fams, texts or {})
     for name, sfx in (areas or {}).items():
-        x0, y0, x1, y1 = lay.r1.node_px[id(find(lay, sfx))]
-        x0, y0 = int(math.floor(x0)), int(math.floor(y0))
-        scr.rects["hit_" + name] = (x0, y0, int(math.ceil(x1)) - x0, int(math.ceil(y1)) - y0)
+        scr.rects["hit_" + name] = tap_area(lay, *([sfx] if isinstance(sfx, str) else sfx))
     return scr
 
 
@@ -1835,7 +1851,7 @@ def build_combine():
             if x.name in ("SelectedFrame", "CheckMark", "NotSelectableMask", "StockRoot"):
                 x.active = True
     out["card"] = dialog("COMB_CARD", d, h, groups, fams, prep=prep_card,
-                         areas={"list": "CombineItemPane/Viewport"})
+                         areas={"list": "CombineItemPane/Viewport", "tabkey": "CombineTab/Toggle2"})
     key = eg.ITEM_KEY[st["card"]["mc_rarity"]]
     d, h = gm.combine_dialog(st, 1, False, key=key, key_owned=1, key_sel=1)
     kn = "CombineItemPane/Viewport/Content/CombineItemNode/"
@@ -1850,7 +1866,7 @@ def build_combine():
              "own": text_family("CK_OWN", kn + "OwnNum/Num", [str(n) for n in range(COUNT_MAX + 1)]),
              "use": text_family("CK_USE", kn + "UnlockNum/Num", [str(n) for n in range(5)]),
              "btn_ok": ("CB_OK", None)}
-    out["key"] = dialog("COMB_KEY", d, h, groups, fams2)
+    out["key"] = dialog("COMB_KEY", d, h, groups, fams2, areas={"tabcard": "CombineTab/Toggle1"})
     return out, key
 
 
@@ -2175,6 +2191,8 @@ def exchange_values(src, items, done):
 
 
 SELL_PAGE = 10
+SELL3_UP = 25
+SELL3_CLIP = (1, 110, 239, 230)
 SELL_CHOSEN_MAX = 9
 SELL_COUNT_MAX = 999
 SELL_PAGES_MAX = (len(M) + SELL_PAGE - 1) // SELL_PAGE
@@ -2311,7 +2329,7 @@ def build_sell_dialogs():
             prep(root)
             find_node(root, "Checkmark").active = True
         scr = dialog("SELL_CONF%d" % nk, d, h, groups, fams, texts, prep=prep2,
-                     areas={"toggle4": "btn_toggle_check_red"})
+                     areas={"toggle4": ("btn_toggle_check_red", "btn_toggle_check_red/ToggleButton")})
         add_row_copies(scr, ("t0", "s0"), SELL_CHOSEN_MAX, int(round(75.0 * S)))
         out[nk] = scr
         d, h = gm.sell_result(g)
@@ -2329,7 +2347,41 @@ def build_sell_dialogs():
             fams["rn%d" % j] = text_family("SR%d_RN%d" % (nk, j), p + "MaterialName", [eg.item_name(eg.ITEM_KAKERA[r]) for r in (2, 3, 4)])
             texts["rv%d" % j] = ("SR%d_RV%d" % (nk, j), DIGITS)
         out[-nk] = dialog("SELL_RES%d" % nk, d, h, groups, fams, texts, prep=prep3)
+    three_kinds(out[3], out[2])
     return out
+
+
+def three_kinds(three, two):
+    """SELL_CONF3 with the two-kind window: at three kinds EVERY's window is higher than the screen, its buttons under the edge."""
+    three.window = two
+    three.drawn_slots = two.slots + ["gi2", "gn2", "gb2", "ga2"]
+    x, y, w, h = two.rects["hit_toggle4"]
+    three.rects["hit_toggle4"] = (x, y - SELL3_UP, w, h)
+    three.consts += ["constexpr int SELL_CONF3_CLIP[4] = {%d, %d, %d, %d}, SELL_CONF3_UP = %d;" % (SELL3_CLIP + (SELL3_UP,))]
+
+
+def three_kinds_ops(ops, slots):
+    """the draw list of three_kinds from the two-kind window's baked one."""
+    def of(names):
+        return [op for op in ops if op[0] in ("GOP_VAL", "GOP_TEXT") and slots[op[1]] in names]
+
+    def row(j):
+        return of([n + str(j) for n in ("gi", "gn", "gb", "ga")])
+    stills = [op for op in ops if op[0] in ("GOP_DIM", "GOP_SPR")]
+    core = next(op for op in ops if op[0] == "GOP_SPR")
+    third = [(op[0], slots.index(slots[op[1]][:2] + "2")) + op[2:] for op in row(1)]
+    cards = of([s for s in slots if s[:2] in ("t0", "s0")])
+    return (stills + cards + third + [("GOP_SCROLL", 0, 0, 0, 0), core] + of(["check"]) + row(0) + row(1) +
+            [("GOP_SCROLL_END", 0, 0, 0, 0)] + [op for op in ops if op[0] == "GOP_BTN"])
+
+
+def three_kinds_seams(sprite):
+    """the largest step (of 255) at the section's two edges in the window's core, RGB565."""
+    _name, fmt, w, h, _x, y, data = sprite[:7]
+    assert fmt == Pak.FMT_565, "the window's core"
+    p = np.frombuffer(data, "<u2").reshape(h, w).astype(int)
+    rgb = np.dstack([(p >> 11) * 255 // 31, (p >> 5 & 63) * 255 // 63, (p & 31) * 255 // 31])
+    return max(abs(rgb[v + SELL3_UP + d - y] - rgb[v + d - y]).max() for v in (SELL3_CLIP[1], SELL3_CLIP[3]) for d in (-1, 0))
 
 
 def find_node(root, suffix):
@@ -2443,7 +2495,8 @@ def main_items():
         "constexpr u8 kGrExchSrc[%d] = {%s};" % (len(EXCH_SRC), ", ".join(str(idx[it]) for it in EXCH_SRC)),
         "constexpr int GR_SELL_PAGE = %d, GR_SELL_CHOSEN_MAX = %d, GR_SELL_COUNT_MAX = %d, GR_SELL_PAGES_MAX = %d;"
         % (SELL_PAGE, SELL_CHOSEN_MAX, SELL_COUNT_MAX, SELL_PAGES_MAX)])
-    sl = lambda scr, n: str(scr.slots.index(n)) if n in scr.slots else "0xff"
+    slots = lambda scr: scr.drawn_slots or scr.slots
+    sl = lambda scr, n: str(slots(scr).index(n)) if n in slots(scr) else "0xff"
     arr = lambda xs: "{%s}" % ", ".join(xs)
     fp = lambda n: ("kGx_%s" % n) if n in TXT.fam else "GrFam{}"
     MOCK_LINES.extend([
@@ -2461,8 +2514,9 @@ def main_items():
                 arr(sl(dl[nk], "s0" if j == 0 else "s0_%d" % j) for j in range(SELL_CHOSEN_MAX)), sl(dl[nk], "check"),
                 arr(sl(dl[nk], "gi%d" % j) for j in range(3)), arr(sl(dl[nk], "gn%d" % j) for j in range(3)),
                 arr(sl(dl[nk], "gb%d" % j) for j in range(3)), arr(sl(dl[nk], "ga%d" % j) for j in range(3)),
-                fp("SD%d_T" % nk), fp("SD%d_S" % nk), fp("SD%d_CHECK" % nk),
-                arr(fp("SD%d_GI%d" % (nk, j)) for j in range(3)), arr(fp("SD%d_GN%d" % (nk, j)) for j in range(3)))
+                fp("SD%d_T" % min(nk, 2)), fp("SD%d_S" % min(nk, 2)), fp("SD%d_CHECK" % min(nk, 2)),
+                arr(fp("SD%d_GI%d" % ((nk, j) if nk < 3 else (2, min(j, 1)))) for j in range(3)),
+                arr(fp("SD%d_GN%d" % ((nk, j) if nk < 3 else (2, min(j, 1)))) for j in range(3)))
             for nk in (1, 2, 3)),
         "struct GrSellRes { u8 ri[3], rn[3], rv[3]; GrFam riFam[3], rnFam[3]; };",
         "constexpr GrSellRes kGrSellRes[3] = {%s};" % ", ".join(
@@ -2615,6 +2669,7 @@ def build_key_exchange():
     for e in edges:
         scr.bot.still(e)
     cut_slice(scr.bot, lay, last + 1, len(lay.items), groups, fams)
+    scr.rects["hit_tabcard"] = tap_area(lay, "CombineTab/Toggle1")
     scroll_max = int(round(end_units * S))
     cx0, cy0, cx1, cy1 = lay.r1.node_px[id(find(lay, KEYX_CONTENT + "CombineItemNode"))]
     card = (int(math.floor(cx0)), int(math.floor(cy0)), int(math.ceil(cx1)), int(math.ceil(cy1)))

@@ -236,6 +236,7 @@ def load_hairs(girl='r'):
         for w, e in _hairs[girl].items():
             if 'meshes' in e:
                 fix_offset_meshes(e)
+                turn_back_normals(e)
                 apply_relayout(w, e)
     return _hairs[girl]
 
@@ -249,6 +250,49 @@ def _quat_mat(q):
 
 OFFSET_MESH_CM = 12.0
 OFFSET_REST_CM = 5.0
+BACK_SHARE = 0.95
+BACK_SIDE = 0.5
+
+
+def turn_back_normals(entry):
+    """EVERY's hair cards are two sheets on the same points: a front and a back wound the other way."""
+    ms = entry['meshes']
+    at = []
+    side = []
+    for m in ms:
+        P, N = np.asarray(m['pos'], float), np.asarray(m['normal'], float)
+        T = np.vstack([np.asarray(s[0]).reshape(-1, 3) for s in m['subs']])
+        fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+        S = np.zeros_like(P)
+        for k in range(3):
+            np.add.at(S, T[:, k], fn)
+        side.append(np.einsum('ij,ij->i', S / np.maximum(np.linalg.norm(S, axis=1), 1e-9)[:, None], N))
+        d = {}
+        for i, p in enumerate(np.round(P, 3).tolist()):
+            d.setdefault(tuple(p), []).append(i)
+        at.append(d)
+    turn = []
+    for a, m in enumerate(ms):
+        most = np.sign(np.median(side[a]))
+        odd = np.where(side[a] * most < -BACK_SIDE)[0]
+        if not len(odd):
+            continue
+        keys = [tuple(p) for p in np.round(np.asarray(m['pos'], float), 3).tolist()]
+        for b in range(len(ms)):
+            if a == b or np.mean([k in at[b] for k in keys]) < BACK_SHARE:
+                continue
+            Nb, front = np.asarray(ms[b]['normal'], float), np.sign(np.median(side[b]))
+            twin = {i: at[b][k][0] for i, k in enumerate(keys)
+                    if k in at[b] and all(side[b][j] * front > BACK_SIDE for j in at[b][k])}
+            rest = [i for i in twin if side[a][i] * most > BACK_SIDE]
+            if not rest:
+                continue
+            way = np.sign(np.median([np.dot(m['normal'][i], Nb[twin[i]]) for i in rest]))
+            turn += [(a, i, way * Nb[twin[i]]) for i in odd if i in twin]
+            break
+    for a, i, n in turn:
+        ms[a]['normal'][i] = n
+    return len(turn)
 
 
 def fix_offset_meshes(entry):
@@ -1894,8 +1938,8 @@ def tev_k(m, prim, sec, texs, K):
     head, stages = toon.parse_comb(m.chunk('COMB'))
     n = len(prim)
     bi = getattr(m, 'buf_init', None)
-    buf = np.tile(bi, (n, 1)) if bi is not None else np.zeros((n, 4))
-    nxt = buf.copy()
+    buf = np.zeros((n, 4))
+    nxt = np.tile(bi, (n, 1)) if bi is not None else buf.copy()
     prev = np.zeros((n, 4))
     hw = [stages[i + 1].cbuf if i + 1 < len(stages) else 0 for i in range(len(stages))]
 
@@ -1963,7 +2007,7 @@ def hair_colour_rules_cached():
 
 
 def hair_rule_material(m, K):
-    """NLPP's hair material as the plugin rewrites it under a hair rule (render.cpp ApplyHairRules): stage 0 = t0 x (mid - dark) + buffer (= dark), stage 1 = t1.g x (light - mid) + prev, stage 3 reads t1.r for the specular."""
+    """NLPP's hair material as the plugin rewrites it under a hair rule (render.cpp ApplyHairRules): stage 0 = t0 x (mid - dark), stage 1 = t1.g x (light - mid) + prev, stage 2 = (prev + buffer (= dark)) x P, stage 3 reads t1.r for the specular."""
     import parts
     import toon
     k1 = tuple(int(round(x * 255)) for x in K[1][:3])
@@ -1975,11 +2019,12 @@ def hair_rule_material(m, K):
         m2 = parts.Material(list(m.chunks))
         head, stg = toon.parse_comb(m2.chunk('COMB'))
         s0, s1, sP, sS = stg[0].copy(), stg[1].copy(), stg[2].copy(), stg[3].copy()
-        s0.cop, s0.cscale, s0.csrc, s0.copnd, s0.konst = 8, 0, [3, 14, 13], [0, 0, 0], 4
+        s0.cop, s0.cscale, s0.csrc, s0.copnd, s0.konst = 1, 0, [3, 14, 15], [0, 0, 0], 4
         s1.cop, s1.cscale, s1.csrc, s1.copnd, s1.konst = 8, 0, [4, 14, 15], [8, 0, 0], 5
         s2 = sP.copy()
         s2.cop, s2.cscale, s2.csrc, s2.copnd, s2.konst = 8, 0, [4, 14, 15], [0xc, 0, 0], 3
         s2.asrc, s2.aopnd, s2.aop = [15, 15, 15], [0, 0, 0], 0
+        sP.cop, sP.csrc, sP.copnd = 9, [15, 13, 1], [0, 0, 0]
         sS.copnd = [4] + list(sS.copnd[1:])
         m2.set_chunk('COMB', toon.encode_comb(head, [s0, s1, s2, sP, sS]))
         m2.buf_init = np.concatenate([d_, [1.0]])
@@ -1994,8 +2039,9 @@ def hair_rule_material(m, K):
     d_, m_, l_ = (np.array(c, float) / 255 for c in rule)
     m2 = parts.Material(list(m.chunks))
     head, stg = toon.parse_comb(m2.chunk('COMB'))
-    stg[0].cop, stg[0].cscale, stg[0].csrc, stg[0].copnd, stg[0].konst = 8, 0, [3, 14, 13], [0, 0, 0], 4
+    stg[0].cop, stg[0].cscale, stg[0].csrc, stg[0].copnd, stg[0].konst = 1, 0, [3, 14, 15], [0, 0, 0], 4
     stg[1].cop, stg[1].cscale, stg[1].csrc, stg[1].copnd, stg[1].konst = 8, 0, [4, 14, 15], [8, 0, 0], 5
+    stg[2].cop, stg[2].csrc, stg[2].copnd = 9, [15, 13, 1], [0, 0, 0]
     stg[3].copnd = [4] + list(stg[3].copnd[1:])
     m2.set_chunk('COMB', toon.encode_comb(head, stg))
     m2.buf_init = np.concatenate([d_, [1.0]])

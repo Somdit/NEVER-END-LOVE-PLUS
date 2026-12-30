@@ -1098,7 +1098,9 @@ class Flip:
         y = self.arrow_y + self.arrow_r.shape[0] + gap
         self.dot_y = (y, y + dot_pitch())
         touch_h = max(stack_h, min_touch_h())
-        self.touch = (self.strip[0], self.arrow_y - (touch_h - stack_h) // 2, self.w, touch_h)
+        arrow_y1 = self.arrow_y + self.arrow_r.shape[0]
+        left = 1 + max(x1 for _x0, y0, x1, y1 in touch_rects() if y0 < arrow_y1 and y1 >= self.arrow_y)
+        self.touch = (left, self.arrow_y - (touch_h - stack_h) // 2, SW - left, touch_h)
 
     def pieces(self, page):
         """[(name, image, x, y, tint)] in book px."""

@@ -290,7 +290,7 @@ def show(rel):
         if vs:
             parts = []
             for v, d in vs:
-                parts.append("NLPV_4294901760" if v == "EVS" else "%s@%.1fs" % (v, d))
+                parts.append("NLPV_%d" % (0xffff0000 + "mrn".index(g)) if v == "EVS" else "%s@%.1fs" % (v, d))
             voice = "   [" + ", ".join(parts) + "]"
         print("%s%s: %s%s" % (ind, who, girl_text(text, g).replace("\n", " "), voice))
 

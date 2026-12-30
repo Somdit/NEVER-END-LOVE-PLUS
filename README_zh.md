@@ -70,6 +70,8 @@ Nintendo 3DS 游戏《NEW LovePlus+》（日版）的免费 mod。收录了已�
 
 首次制作在性能较高的电脑上约需一个半小时，其他电脑需要更久。中途关闭后，下次将从中断的步骤继续。
 
+已经装好的，从 Releases 页面下载 `update.bat`，放进 builder 文件夹后打开，不需要重新制作。
+
 ## 启动游戏
 
 1. 备份 SD 卡中的 `Nintendo 3DS` 文件夹。

@@ -351,6 +351,15 @@ def over(o, st, sid, dx, dy, clip, cov=None):
     return gf.q8(out)
 
 
+TAB_SLACK = 4
+
+
+def tab_hit(r):
+    """a tab's tap area [x0, y0, x1, y1] from its toggle's rect."""
+    x0, y0, x1, y1 = gf.rect_out(r)
+    return [x0, y0 - TAB_SLACK, x1, y1 + TAB_SLACK]
+
+
 def c_rect(r):
     return "{%d, %d, %d, %d}" % (r[0], r[1], r[2] - r[0], r[3] - r[1])
 
@@ -378,7 +387,7 @@ def write(st, base, rects, vp, grey, faces, ov, row_dy, col_dx, cell, pad_r, row
     L.append("constexpr int CD_COL_DX = %d, CD_ROW_DY = %d, CD_PAD_R = %d;   // the list's pitch, its right pad (px)" % (
         col_dx, row_dy, int(round(pad_r))))
     L.append("constexpr ::lpdlc::UiRect kCdTabRect[5] = {%s};" % ", ".join(
-        c_rect(gf.rect_out(rects[TOGGLE % (k + 1)])) for k in range(5)))
+        c_rect(tab_hit(rects[TOGGLE % (k + 1)])) for k in range(5)))
     L.append("constexpr u16 CD_ARROWS = %d;   // the list's arrows, drawn over the list (RGBA)" % arrow)
     L.append("constexpr u16 CD_GREY = %d;   // the Bottoms slot's shape (A8)" % grey)
     L.append("constexpr u16 kCdEmpty[3] = {%s};   // the empty slots トップス, ボトムス, シューズ (RGBA)" % ", ".join(str(e) for e in empty))

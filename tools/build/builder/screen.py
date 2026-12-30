@@ -339,11 +339,12 @@ class Screen(QWidget):
         if self.sound is not None and kind in ("carry", "done", "question"):
             self.speaker(p, W - 42, 40)
 
-    def draw_title(self, p, _page):
+    def draw_title(self, p, page):
         h = 208.0
         self.draw_logo(p, (W - h * self.logo.width() / self.logo.height()) / 2, 46, h)
-        write(p, (110, 268, 540, 62), t("intro"), 19)
-        self.button(p, W / 2 - 120, 346, 240, 52, "start", t("start"))
+        if "start" not in page:
+            write(p, (110, 268, 540, 62), t("intro"), 19)
+        self.button(p, W / 2 - 120, 346 if "start" not in page else 312, 240, 52, "start", page.get("start") or t("start"))
         for i, (code, name) in enumerate(LANGUAGES):
             self.button(p, W / 2 - 186 + i * 126, 418, 120, 32, "lang:" + code, name, i == LANG["now"])
         write(p, (W - 96, 12, 80, 20), "Ver. " + self.version, 13, SOFT, 500, Qt.AlignRight | Qt.AlignVCenter)
@@ -354,30 +355,38 @@ class Screen(QWidget):
         name, state = page["name"], page.get("state", "empty")
         live = state == "good" or (page.get("optional") and state == "empty")
         self.panel(p, x, y, w, h, [("back", t("back"), True), ("next", t("skip") if page.get("optional") and state == "empty" else t("next"), live)])
-        write(p, (x + w - 100, y + 10, 84, 22), "%d / 5" % page["step"], 14, SOFT, 500, Qt.AlignRight | Qt.AlignVCenter)
+        if page["step"]:
+            write(p, (x + w - 100, y + 10, 84, 22), "%d / 5" % page["step"], 14, SOFT, 500, Qt.AlignRight | Qt.AlignVCenter)
         cx = x + w / 2
         if name == "target":
             for i, place in enumerate(("sd", "azahar")):
                 a, chosen = cx - 176 + i * 186, page.get("choice", 0) == i
-                self.button(p, a, y + 40, 166, 112, "target:%d" % i, "", chosen)
-                self.place(p, place, a + 83, y + 96, 84)
+                self.button(p, a, y + 32, 166, 112, "target:%d" % i, "", chosen)
+                self.place(p, place, a + 83, y + 88, 84)
         else:
-            self.tile(p, name, cx, y + 92, 88, state != "good")
+            self.tile(p, name, cx, y + 84, 88, state != "good")
+        mid = y + (193 if name == "target" else 185)
         if state in ("empty", "checking"):
             hint = "" if state == "checking" or name == "target" else t("hint_" + name)
-            self.ask(p, (x + 24, y + 170, w - 48, 60), t("checking", page.get("part", 0)) if state == "checking" else t("ask_" + name), 20, hint)
+            self.ask(p, (x + 24, mid - 30, w - 48, 60), t("checking", page.get("part", 0)) if state == "checking" else t("ask_" + name), 20, hint)
         elif state == "good":
-            write(p, (x + 24, y + 170, w - 48, 60), page.get("title", ""), 22, INK, 700)
+            write(p, (x + 24, mid - 30, w - 48, 60), page.get("title", ""), 22, INK, 700)
         else:
-            write(p, (x + 24, y + 156, w - 48, 34), page.get("title", ""), 22, INK, 700)
-            write(p, (x + 24, y + 196, w - 48, 48), page.get("note", ""), 17, RED)
+            note = page.get("note", "")
+            nh = 25 * (note.count("\n") + 1)
+            top = mid - (32 + nh) / 2
+            write(p, (x + 24, top, w - 48, 28), page.get("title", ""), 22, INK, 700)
+            write(p, (x + 24, top + 32, w - 48, nh), note, 17, RED)
         if state != "checking":
-            self.button(p, cx - 90, y + 256, 180, 40, "select", t("change") if state in ("good", "bad") else t("select"))
+            self.button(p, cx - 90, y + 242, 180, 40, "select", t("change") if state in ("good", "bad") else t("select"))
 
     def draw_confirm(self, p, page):
         x, y, w, h = 110, 118, 540, 370
         self.panel(p, x, y, w, h, [("no", t("no"), True), ("yes", t("yes"), True)])
         names = page["names"]
+        if not names:
+            self.place(p, page["place"], x + w / 2, y + 96, 92)
+            return self.ask(p, (x + 24, y + 172, w - 48, 66), page["text"], 21)
         step = 80.0
         a = x + w / 2 - (len(names) * step + 24 + 70) / 2 + step / 2
         for i, n in enumerate(names):
@@ -406,7 +415,7 @@ class Screen(QWidget):
         bad = page.get("failed")
         cards = self.art.cards if page.get("cards") else []
         found = [("found", "%s  %d / %d" % (t("cards"), sum(c[1] is not None for c in cards), len(cards)), True)] if cards else []
-        self.panel(p, x, y, w, h, [("log", t("log"), True), ("retry", t("retry"), True)] if bad else found + [("ok", t("ok"), True)])
+        self.panel(p, x, y, w, h, ([("log", t("log"), True)] if page.get("log", True) else []) + [("retry", t("retry"), True)] if bad else found + [("ok", t("ok"), True)])
         if not bad:
             now = self.clock()
             for i, (_stand, glad) in enumerate(self.art.girls):

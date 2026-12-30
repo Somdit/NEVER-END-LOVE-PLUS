@@ -28,7 +28,7 @@ BACKUP = "NEVER END LOVE PLUS backup %d"
 ROOTS = ("luma/plugins/%s/" % TID, "luma/titles/%s/" % TID, "lpdlc/")
 PROTECTED = re.compile(
     r"(^|/)(nintendo 3ds|nand|sysdata)/|"
-    r"(^|/)lpdlc/(save\.bin|save\.bak|save\.tmp|save[^/]*\.bak|exchange\.bin|toon\.cfg|[^/]*\.log|[^/]*\.log\.old|"
+    r"(^|/)lpdlc/(save\.bin|save\.bak|save\.tmp|save[^/]*\.bak|exchange\.bin|date_talks\.(bin|bak|tmp)|toon\.cfg|[^/]*\.log|[^/]*\.log\.old|"
     r"render_log\.txt|render_cmd\.bin|render_fault\.txt|ref_state\.txt|ref_go\.txt|street\.req|date\.req)$",
     re.I)
 

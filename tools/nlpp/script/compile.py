@@ -676,9 +676,23 @@ def build_sdl(ids, rows_by_id, ctx):
             if not vname:
                 continue
             wait = rest[j + 1].strip() if j + 1 < len(rest) else ""
-            voices.append((resolve_voice(vname, ctx, tid), resolve_int(wait or "0")))
+            clip = resolve_voice(vname, ctx, tid)
+            check_name_call(clip, spk, tid)
+            voices.append((clip, resolve_int(wait or "0")))
         sdl.msgs.append((fields, tuple(voices)))
     return sdl
+
+
+NAME_CALLS = range(0xffff0000, 0xffff0018)
+SPEAKERS = {"高嶺": 0, "小早川": 1, "姉ヶ崎": 2}
+
+
+def check_name_call(clip, speaker, tid):
+    """'she calls him by name' is another voice id for each girl: with another girl's, that girl speaks and uses his family name -> CompileError."""
+    girl = SPEAKERS.get(speaker)
+    if clip in NAME_CALLS and girl is not None and clip & 7 != girl:
+        raise CompileError("%s: %s calls the player with the name voice of girl %d (NLPV_%d)" % (
+            tid, speaker, clip & 7, clip))
 
 
 def resolve_voice(name, ctx, tid):

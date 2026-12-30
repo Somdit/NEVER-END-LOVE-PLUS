@@ -612,7 +612,10 @@ class Build:
                                  (COUNT_W / S, COUNT_H / S))
         d.rect("COUNT_VALUE_R", lay.sourced(lay.Rect(COUNT_X + cnt.x * S, COUNT_Y + cnt.y * S, cnt.w * S, cnt.h * S),
                                             lay.source(cnt)))
-        d.rect("CONVERT_R", lay.Rect(CONVERT_X, CONVERT_CY - conv.shape[0] // 2, conv.shape[1], conv.shape[0]))
+        conv_y = CONVERT_CY - conv.shape[0] // 2
+        d.rect("CONVERT_R", lay.Rect(CONVERT_X, conv_y, conv.shape[1], conv.shape[0]))
+        seen = np.nonzero((conv[..., 3] > 8.0 / 255).any(axis=0))[0]
+        d.rect("CONVERT_TAP", lay.Rect(CONVERT_X + int(seen[0]), conv_y, int(seen[-1] - seen[0]) + 1, conv.shape[0]))
         self.add("T_LOCKED", text_img("未入手", 10, (1, 1, 1, 1), bold=True), Pak.FMT_A8)
         self.add("T_NOVOICE", text_img("ボイスはありません", 8, (1, 1, 1, 1)), Pak.FMT_A8)
         self.add("T_EMPTY", text_img("該当するカードはありません", 9, (1, 1, 1, 1)), Pak.FMT_A8)
